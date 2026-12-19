@@ -1,0 +1,13 @@
+int main() {
+    int a, b;
+
+    cin >> a >> b;
+
+    Solution solution;
+
+    int result = solution.addTwoNumbers(a, b);
+
+    cout << result;
+
+    return 0;
+}

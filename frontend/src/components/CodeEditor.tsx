@@ -4,6 +4,9 @@ import { useState } from "react";
 
 interface CodeEditorProps {
   starterCode: string;
+  starterCodePython: string;
+  starterCodeCpp: string;
+  executionMode: string;
   problemId: number;
 }
 
@@ -27,10 +30,29 @@ int main() {
 
 export default function CodeEditor({
   starterCode,
+  starterCodePython,
+  starterCodeCpp,
+  executionMode,
   problemId,
 }: CodeEditorProps) {
+  const getStarterCode = (lang: string) => {
+    if (lang === "Python") {
+      return starterCodePython || starterCode || defaultCode.Python;
+    }
+    if (lang === "C++") {
+      return starterCodeCpp || defaultCode["C++"];
+    }
+    return defaultCode[lang] || "";
+  };
+
   const [language, setLanguage] = useState("Python");
-  const [code, setCode] = useState(starterCode || defaultCode.Python);
+  const [code, setCode] = useState(() => {
+    if (executionMode === "function") {
+      return starterCodePython || defaultCode.Python;
+    }
+    return starterCode || defaultCode.Python;
+  });
+
   const [output, setOutput] = useState<any>(null);
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -42,8 +64,21 @@ export default function CodeEditor({
     const newLanguage = event.target.value;
 
     setLanguage(newLanguage);
-    setCode(defaultCode[newLanguage]);
+
+    if (executionMode === "function") {
+      if (newLanguage === "Python") {
+        setCode(starterCodePython || defaultCode.Python);
+      } 
+      else {
+        setCode(starterCodeCpp || defaultCode["C++"]);
+      }
+    } 
+    else {
+      setCode(starterCode || defaultCode[newLanguage]);
+    }
+
     setOutput(null);
+    setSubmission(null);
   };
 
   const handleRun = async () => {
@@ -79,9 +114,10 @@ export default function CodeEditor({
       }
 
       setOutput(data);
-    } catch (error) {
-      console.error(error);
+    } 
 
+    catch (error) {
+      console.error(error);
       setOutput({
         success: false,
         error:
@@ -89,7 +125,9 @@ export default function CodeEditor({
             ? error.message
             : "Could not connect to execution server.",
       });
-    } finally {
+    } 
+    
+    finally {
       setRunning(false);
     }
   };
@@ -139,7 +177,9 @@ export default function CodeEditor({
       }
 
       setSubmission(data);
-    } catch (error) {
+    } 
+    
+    catch (error) {
       console.error(error);
 
       setSubmission({
@@ -152,7 +192,9 @@ export default function CodeEditor({
         total: 0,
         runtime: 0,
       });
-    } finally {
+    } 
+    
+    finally {
       setSubmitting(false);
     }
   };
@@ -161,14 +203,22 @@ export default function CodeEditor({
     <div className="flex min-h-[600px] flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
       <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
 
-        <select
-          value={language}
-          onChange={handleLanguageChange}
-          className="rounded-md bg-slate-800 px-3 py-2 text-sm text-white outline-none"
-        >
-          <option value="Python">Python</option>
-          <option value="C++">C++</option>
-        </select>
+        <div className="flex items-center gap-3">
+          <select
+            value={language}
+            onChange={handleLanguageChange}
+            className="rounded-md bg-slate-800 px-3 py-2 text-sm text-white outline-none"
+          >
+            <option value="Python">Python</option>
+            <option value="C++">C++</option>
+          </select>
+
+          {executionMode === "function" && (
+            <span className="rounded border border-blue-500/20 bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-400">
+              Function Mode
+            </span>
+          )}
+        </div>
 
         <div className="flex gap-2">
 

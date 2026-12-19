@@ -1,0 +1,12 @@
+import sys
+import json
+
+# Read input string
+s = sys.stdin.readline().rstrip("\n")
+
+# Call user's solution
+solution = Solution()
+result = solution.isValid(s)
+
+# Print result
+print(json.dumps(result))

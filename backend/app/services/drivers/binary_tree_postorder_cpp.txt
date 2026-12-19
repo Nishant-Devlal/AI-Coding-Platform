@@ -1,0 +1,77 @@
+int main() {
+    string input;
+    getline(cin, input);
+
+    vector<TreeNode*> nodes;
+
+    // Remove square brackets
+    input.erase(remove(input.begin(), input.end(), '['), input.end());
+    input.erase(remove(input.begin(), input.end(), ']'), input.end());
+
+    // Parse input values
+    stringstream ss(input);
+    string token;
+
+    while (getline(ss, token, ',')) {
+        token.erase(
+            remove_if(token.begin(), token.end(), ::isspace),
+            token.end()
+        );
+
+        if (token.empty() || token == "null") {
+            nodes.push_back(nullptr);
+        } else {
+            nodes.push_back(new TreeNode(stoi(token)));
+        }
+    }
+
+    // Build the binary tree
+    TreeNode* root = nullptr;
+
+    if (!nodes.empty()) {
+        root = nodes[0];
+
+        queue<TreeNode*> q;
+
+        if (root != nullptr) {
+            q.push(root);
+        }
+
+        int i = 1;
+
+        while (!q.empty() && i < nodes.size()) {
+            TreeNode* current = q.front();
+            q.pop();
+
+            current->left = nodes[i++];
+
+            if (current->left != nullptr) {
+                q.push(current->left);
+            }
+
+            if (i < nodes.size()) {
+                current->right = nodes[i++];
+
+                if (current->right != nullptr) {
+                    q.push(current->right);
+                }
+            }
+        }
+    }
+
+    Solution solution;
+
+    vector<int> result = solution.postorderTraversal(root);
+
+    // Print result
+    cout << "[";
+
+    for (int i = 0; i < result.size(); i++) {
+        if (i > 0) cout << ",";
+        cout << result[i];
+    }
+
+    cout << "]";
+
+    return 0;
+}

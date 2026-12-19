@@ -1,0 +1,13 @@
+int main() {
+    string s;
+
+    getline(cin, s);
+
+    Solution solution;
+
+    bool result = solution.isValid(s);
+
+    cout << (result ? "true" : "false");
+
+    return 0;
+}

@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Literal
 from pydantic import BaseModel
 
 class ProblemBase(BaseModel):
@@ -11,9 +11,12 @@ class ProblemBase(BaseModel):
     output_format: str | None = None
     examples: list[dict[str, Any]] | None = None
     starter_code: str | None = None
+    execution_mode: Literal["stdio", "function"] = "stdio"
+    starter_code_python: str | None = None
+    starter_code_cpp: str | None = None
+    function_name: str | None = None
 
 class ProblemResponse(ProblemBase):
     id: int
-
     class Config:
         from_attributes = True

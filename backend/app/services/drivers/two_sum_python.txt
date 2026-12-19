@@ -1,0 +1,14 @@
+import ast
+import json
+import sys
+
+# Read test case input
+nums = ast.literal_eval(sys.stdin.readline().strip())
+target = int(sys.stdin.readline().strip())
+
+# Call user's solution
+solution = Solution()
+result = solution.twoSum(nums, target)
+
+# Print result in JSON format
+print(json.dumps(result, separators=(",", ":")))

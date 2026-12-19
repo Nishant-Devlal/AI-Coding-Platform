@@ -1,0 +1,52 @@
+int main() {
+    string numsLine;
+    string targetLine;
+
+    // Read array and target
+    getline(cin, numsLine);
+    getline(cin, targetLine);
+
+    // Remove square brackets
+    numsLine.erase(
+        remove(numsLine.begin(), numsLine.end(), '['),
+        numsLine.end()
+    );
+
+    numsLine.erase(
+        remove(numsLine.begin(), numsLine.end(), ']'),
+        numsLine.end()
+    );
+
+    // Parse array
+    vector<int> nums;
+    stringstream ss(numsLine);
+
+    int num;
+    char comma;
+
+    while (ss >> num) {
+        nums.push_back(num);
+
+        if (ss.peek() == ',') {
+            ss.ignore();
+        }
+    }
+
+    int target = stoi(targetLine);
+
+    // Call user's solution
+    Solution solution;
+    vector<int> result = solution.twoSum(nums, target);
+
+    // Print result
+    cout << "[";
+
+    for (int i = 0; i < result.size(); i++) {
+        if (i > 0) cout << ",";
+        cout << result[i];
+    }
+
+    cout << "]";
+
+    return 0;
+}

@@ -1,0 +1,12 @@
+import sys
+import json
+
+# Read input
+a, b = map(int, sys.stdin.readline().split())
+
+# Call user's solution
+solution = Solution()
+result = solution.addTwoNumbers(a, b)
+
+# Print result
+print(result)

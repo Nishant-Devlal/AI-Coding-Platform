@@ -18,6 +18,9 @@ interface Problem {
   output_format: string | null;
   examples: ProblemExample[] | null;
   starter_code: string | null;
+  starter_code_python: string | null;
+  starter_code_cpp: string | null;
+  execution_mode: string;
 }
 
 async function getProblem(id: string): Promise<Problem> {
@@ -63,7 +66,6 @@ export default async function ProblemPage({
       </Link>
     </nav>
 
-
     {/* Main Layout */}
     <div className="grid min-h-[calc(100vh-65px)] lg:grid-cols-2">
 
@@ -97,7 +99,6 @@ export default async function ProblemPage({
             </span>
 
           </div>
-
 
           {/* Topics */}
           {problem.topics && (
@@ -256,10 +257,12 @@ export default async function ProblemPage({
       {/*CODE EDITOR*/}
       <section className="min-h-[600px] p-4">
         <CodeEditor
-        problemId={problem.id}
-        starterCode={problem.starter_code ?? ""}
+          problemId={problem.id}
+          starterCode={problem.starter_code ?? ""}
+          starterCodePython={problem.starter_code_python ?? ""}
+          starterCodeCpp={problem.starter_code_cpp ?? ""}
+          executionMode={problem.execution_mode}
         />
-
       </section>
 
     </div>
