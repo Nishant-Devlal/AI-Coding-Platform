@@ -1,3 +1,6 @@
+from pydantic import BaseModel, Field
+from app.models.problem import Problem
+from app.models.contest_problem import ContestProblem
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -10,6 +13,10 @@ from app.api.auth import get_current_user
 
 router = APIRouter(prefix="/api/contests", tags=["Contests"])
 
+class ContestProblemCreate(BaseModel):
+    problem_id: int
+    points: int = Field(default=100, gt=0)
+
 # GET ALL CONTESTS
 @router.get("/", response_model=list[ContestResponse])
 def get_contests(db: Session = Depends(get_db)):
@@ -19,6 +26,70 @@ def get_contests(db: Session = Depends(get_db)):
         .all()
     )
     return contests
+
+# GET ALL PROBLEMS ASSIGNED TO A CONTEST
+@router.get("/{contest_id}/problems")
+def get_contest_problems(contest_id: int, db: Session = Depends(get_db)):
+    contest = db.query(Contest).filter(Contest.id == contest_id).first()
+
+    if not contest:
+        raise HTTPException(status_code=404, detail="Contest not found")
+
+    results = (
+        db.query(ContestProblem, Problem)
+        .join(Problem, ContestProblem.problem_id == Problem.id)
+        .filter(ContestProblem.contest_id == contest_id)
+        .all()
+    )
+
+    return [
+        {
+            "id": problem.id,
+            "title": problem.title,
+            "description": problem.description,
+            "difficulty": problem.difficulty,
+            "topics": problem.topics,
+            "points": contest_problem.points
+        }
+        for contest_problem, problem in results
+    ]
+
+# ASSIGN A PROBLEM TO A CONTEST
+@router.post("/{contest_id}/problems")
+def add_contest_problem(contest_id: int, request: ContestProblemCreate, db: Session = Depends(get_db)):
+    contest = db.query(Contest).filter(Contest.id == contest_id).first()
+
+    if not contest:
+        raise HTTPException(status_code=404, detail="Contest not found")
+
+    problem = db.query(Problem).filter(Problem.id == request.problem_id).first()
+
+    if not problem:
+        raise HTTPException(status_code=404, detail="Problem not found")
+
+    existing = db.query(ContestProblem).filter(
+        ContestProblem.contest_id == contest_id,
+        ContestProblem.problem_id == request.problem_id).first()
+
+    if existing:
+        raise HTTPException(status_code=400, detail="Problem already assigned to this contest")
+
+    contest_problem = ContestProblem(
+        contest_id=contest_id,
+        problem_id=request.problem_id,
+        points=request.points
+    )
+
+    db.add(contest_problem)
+    db.commit()
+    db.refresh(contest_problem)
+
+    return {
+        "message": "Problem successfully added to contest",
+        "contest_id": contest_id,
+        "problem_id": request.problem_id,
+        "points": request.points
+    }
 
 # GET CONTESTS REGISTERED BY CURRENT USER
 @router.get("/my-registrations")

@@ -8,6 +8,7 @@ from app.models.submission import Submission
 from app.models.user import User
 from app.models.contest import Contest
 from app.models.contest_participant import ContestParticipant
+from app.models.contest_problem import ContestProblem
 from app.api.problems import router as problems_router
 from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
