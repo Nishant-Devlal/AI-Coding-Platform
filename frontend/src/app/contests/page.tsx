@@ -320,9 +320,12 @@ function ContestSection({
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="text-xl font-semibold">
+                    <Link
+                      href={`/contests/${contest.id}`}
+                      className="text-xl font-semibold transition hover:text-blue-400"
+                    >
                       {contest.title}
-                    </h3>
+                    </Link>
 
                     <p className="mt-3 leading-7 text-slate-400">
                       {contest.description || "No description available."}

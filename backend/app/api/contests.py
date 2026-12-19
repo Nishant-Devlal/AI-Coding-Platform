@@ -35,6 +35,16 @@ def get_contest_problems(contest_id: int, db: Session = Depends(get_db)):
     if not contest:
         raise HTTPException(status_code=404, detail="Contest not found")
 
+    now = datetime.now(timezone.utc)
+    start_time = contest.start_time
+
+    if start_time.tzinfo is None:
+        start_time = start_time.replace(tzinfo=timezone.utc)
+
+    # Do not reveal problems before the contest starts
+    if now < start_time:
+        raise HTTPException(status_code=403, detail="Contest problems will be available when the contest starts.")
+
     results = (
         db.query(ContestProblem, Problem)
         .join(Problem, ContestProblem.problem_id == Problem.id)
