@@ -110,7 +110,7 @@ export default function Home() {
       {/* Hero Section */}
       <section className="mx-auto flex max-w-7xl flex-col items-center px-6 py-24 text-center">
         <div className="mb-6 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm text-blue-400">
-          🚀 AI-powered coding practice
+          AI-powered coding practice
         </div>
 
         <h1 className="max-w-4xl text-5xl font-bold leading-tight md:text-7xl">
@@ -132,14 +132,26 @@ export default function Home() {
             Start Coding →
           </Link>
 
-          <button className="rounded-lg border border-slate-700 px-7 py-3 font-semibold text-slate-300 transition hover:bg-slate-900">
-            Explore Features
+          <button
+            onClick={() => {
+              document.getElementById("features")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }}
+            className="rounded-lg border border-slate-700 px-7 py-3 font-semibold text-slate-300 transition hover:bg-slate-900"
+          >
+            Explore Features ↓
           </button>
+
         </div>
       </section>
 
       {/* Features */}
-      <section className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3">
+      <section
+        id="features"
+        className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3 scroll-mt-10"
+      >
         <FeatureCard
           icon="💻"
           title="Practice Problems"
