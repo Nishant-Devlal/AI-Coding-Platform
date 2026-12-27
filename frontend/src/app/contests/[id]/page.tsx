@@ -26,7 +26,6 @@ interface ContestProblem {
 export default function ContestDetailsPage() {
   const params = useParams();
   const contestId = params.id;
-
   const [contest, setContest] = useState<Contest | null>(null);
   const [problems, setProblems] = useState<ContestProblem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,47 +34,42 @@ export default function ContestDetailsPage() {
   useEffect(() => {
     const fetchContestData = async () => {
         try {
-        // First fetch contest details
-        const contestResponse = await fetch(
-            `${API_URL}/api/contests/${contestId}`
-        );
+          // First fetch contest details
+          const contestResponse = await fetch(`${API_URL}/api/contests/${contestId}`);
 
-        if (!contestResponse.ok) {
-            throw new Error("Unable to load contest details.");
-        }
+          if (!contestResponse.ok) {
+              throw new Error("Unable to load contest details.");
+          }
 
-        const contestData = await contestResponse.json();
-        setContest(contestData);
-        const now = Date.now();
-        const start = new Date(contestData.start_time).getTime();
+          const contestData = await contestResponse.json();
+          setContest(contestData);
+          const now = Date.now();
+          const start = new Date(contestData.start_time).getTime();
 
-        // Do not fetch problems before the contest starts
-        if (now < start) {
-            setProblems([]);
-            return;
-        }
+          // Do not fetch problems before the contest starts
+          if (now < start) {
+              setProblems([]);
+              return;
+          }
 
-        // Fetch problems only after the contest starts
-        const problemsResponse = await fetch(
-            `${API_URL}/api/contests/${contestId}/problems`
-        );
+          // Fetch problems only after the contest starts
+          const problemsResponse = await fetch(`${API_URL}/api/contests/${contestId}/problems`);
 
-        if (!problemsResponse.ok) {
-            throw new Error("Unable to load contest problems.");
-        }
+          if (!problemsResponse.ok) {
+              throw new Error("Unable to load contest problems.");
+          }
 
-        const problemsData = await problemsResponse.json();
-        setProblems(problemsData);
-
+          const problemsData = await problemsResponse.json();
+          setProblems(problemsData);
         } 
 
         catch (err) {
-        console.error(err);
-        setError("Unable to load contest details. Please try again.");
+          console.error(err);
+          setError("Unable to load contest details. Please try again.");
         } 
 
         finally {
-        setLoading(false);
+          setLoading(false);
         }
     };
 
@@ -238,7 +232,7 @@ export default function ContestDetailsPage() {
                   </div>
 
                   <Link
-                    href={`/problems/${problem.id}`}
+                    href={`/problems/${problem.id}?contestId=${contest.id}`}
                     className="rounded-lg bg-blue-600 px-5 py-3 text-center font-medium transition hover:bg-blue-700"
                   >
                     View Problem →

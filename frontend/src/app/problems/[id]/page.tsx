@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CodeEditor from "@/components/CodeEditor";
+import ContestAwareEditor from "@/components/ContestAwareEditor";
 
 interface ProblemExample {
   input: string;
@@ -256,7 +256,7 @@ export default async function ProblemPage({
 
       {/*CODE EDITOR*/}
       <section className="min-h-[600px] p-4">
-        <CodeEditor
+        <ContestAwareEditor
           problemId={problem.id}
           starterCode={problem.starter_code ?? ""}
           starterCodePython={problem.starter_code_python ?? ""}

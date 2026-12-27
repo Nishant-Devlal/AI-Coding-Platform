@@ -8,6 +8,7 @@ interface CodeEditorProps {
   starterCodeCpp: string;
   executionMode: string;
   problemId: number;
+  contestId?: number;
 }
 
 const defaultCode: Record<string, string> = {
@@ -34,6 +35,7 @@ export default function CodeEditor({
   starterCodeCpp,
   executionMode,
   problemId,
+  contestId,
 }: CodeEditorProps) {
   const getStarterCode = (lang: string) => {
     if (lang === "Python") {
@@ -143,8 +145,12 @@ export default function CodeEditor({
         throw new Error("Please log in before submitting your solution.");
       }
 
+      const submitUrl = contestId
+        ? `http://127.0.0.1:8000/api/contests/${contestId}/submit`
+        : "http://127.0.0.1:8000/api/submit";
+
       const response = await fetch(
-        "http://127.0.0.1:8000/api/submit",
+        submitUrl,
         {
           method: "POST",
           headers: {
@@ -367,6 +373,18 @@ export default function CodeEditor({
               </span>
 
             </div>
+
+            {contestId !== undefined && (
+              <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-3">
+                <span className="text-sm text-slate-400">
+                  Points Earned
+                </span>
+
+                <span className="font-semibold text-green-400">
+                  {submission.points_awarded ?? 0} points
+                </span>
+              </div>
+            )}
 
           </div>
         </div>

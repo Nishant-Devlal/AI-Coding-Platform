@@ -9,11 +9,13 @@ from app.models.user import User
 from app.models.contest import Contest
 from app.models.contest_participant import ContestParticipant
 from app.models.contest_problem import ContestProblem
+from app.models.contest_submission import ContestSubmission
 from app.api.problems import router as problems_router
 from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
 from app.api.progress import router as progress_router
 from app.api.contests import router as contests_router
+
 
 Base.metadata.create_all(bind=engine)
 
