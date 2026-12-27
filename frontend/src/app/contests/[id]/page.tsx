@@ -23,13 +23,50 @@ interface ContestProblem {
   points: number;
 }
 
+interface ContestProgress {
+  contest_id: number;
+  total_points: number;
+  earned_points: number;
+  total_problems: number;
+  solved_count: number;
+  attempted_count: number;
+  problems: {
+    problem_id: number;
+    title: string;
+    difficulty: string;
+    points: number;
+    points_earned: number;
+    solved: boolean;
+    attempts: number;
+    status: string;
+  }[];
+}
+
+interface LeaderboardEntry {
+  user_id: number;
+  name: string;
+  score: number;
+  solved_count: number;
+  last_accepted_at: string | null;
+  rank: number;
+}
+
+interface LeaderboardData {
+  contest_id: number;
+  total_participants: number;
+  leaderboard: LeaderboardEntry[];
+}
+
 export default function ContestDetailsPage() {
   const params = useParams();
   const contestId = params.id;
   const [contest, setContest] = useState<Contest | null>(null);
   const [problems, setProblems] = useState<ContestProblem[]>([]);
+  const [progress, setProgress] = useState<ContestProgress | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [leaderboard, setLeaderboard] =
+  useState<LeaderboardData | null>(null);
 
   useEffect(() => {
     const fetchContestData = async () => {
@@ -61,6 +98,27 @@ export default function ContestDetailsPage() {
 
           const problemsData = await problemsResponse.json();
           setProblems(problemsData);
+
+          // Fetch logged in user's contest progress
+          const token = localStorage.getItem("access_token");
+
+          if (token) {
+            const progressResponse = await fetch(
+              `${API_URL}/api/contests/${contestId}/my-progress`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            if (progressResponse.ok) {
+              const progressData: ContestProgress =
+                await progressResponse.json();
+
+              setProgress(progressData);
+            }
+          }
         } 
 
         catch (err) {
@@ -70,6 +128,13 @@ export default function ContestDetailsPage() {
 
         finally {
           setLoading(false);
+        }
+
+        // Fetch contest leaderboard
+        const leaderboardResponse = await fetch(`${API_URL}/api/contests/${contestId}/leaderboard`);
+        if (leaderboardResponse.ok) {
+          const leaderboardData: LeaderboardData = await leaderboardResponse.json();
+          setLeaderboard(leaderboardData);
         }
     };
 
@@ -175,6 +240,193 @@ export default function ContestDetailsPage() {
 
         </section>
 
+        {/* Contest Progress */}
+        {progress && (
+          <section className="mt-8 rounded-xl border border-slate-800 bg-slate-900 p-6">
+
+            <h2 className="text-xl font-bold">
+              Your Contest Progress
+            </h2>
+
+            <div className="mt-6 grid gap-6 sm:grid-cols-3">
+
+              <div>
+                <p className="text-sm text-slate-400">
+                  Total Score
+                </p>
+
+                <p className="mt-2 text-3xl font-bold text-green-400">
+                  {progress.earned_points}
+                  <span className="text-lg text-slate-500">
+                    {" "}/ {progress.total_points}
+                  </span>
+                </p>
+              </div>
+
+              <div>
+                <p className="text-sm text-slate-400">
+                  Problems Solved
+                </p>
+
+                <p className="mt-2 text-3xl font-bold text-white">
+                  {progress.solved_count}
+                  <span className="text-lg text-slate-500">
+                    {" "}/ {progress.total_problems}
+                  </span>
+                </p>
+              </div>
+
+              <div>
+                <p className="text-sm text-slate-400">
+                  Problems Attempted
+                </p>
+
+                <p className="mt-2 text-3xl font-bold text-white">
+                  {progress.attempted_count}
+                  <span className="text-lg text-slate-500">
+                    {" "}/ {progress.total_problems}
+                  </span>
+                </p>
+              </div>
+
+            </div>
+
+            {/* Progress Bar */}
+            <div className="mt-6">
+
+              <div className="mb-2 flex justify-between text-sm">
+                <span className="text-slate-400">
+                  Overall Progress
+                </span>
+
+                <span className="text-green-400">
+                  {progress.total_points > 0
+                    ? Math.round(
+                        (progress.earned_points / progress.total_points) * 100
+                      )
+                    : 0}%
+                </span>
+              </div>
+
+              <div className="h-3 overflow-hidden rounded-full bg-slate-800">
+
+                <div
+                  className="h-full rounded-full bg-green-500 transition-all duration-500"
+                  style={{
+                    width: `${
+                      progress.total_points > 0
+                        ? (progress.earned_points / progress.total_points) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
+
+              </div>
+
+            </div>
+
+          </section>
+        )}
+
+        {/* Contest Leaderboard */}
+        <section className="mt-12">
+
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold">
+                🏆 Contest Leaderboard
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-400">
+                See how participants are performing.
+              </p>
+            </div>
+
+            <span className="text-sm text-slate-400">
+              {leaderboard?.total_participants ?? 0} Participants
+            </span>
+          </div>
+
+          <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+
+            {!leaderboard || leaderboard.leaderboard.length === 0 ? (
+
+              <div className="p-10 text-center text-slate-400">
+                No participants have registered for this contest yet.
+              </div>
+
+            ) : (
+
+              <div className="overflow-x-auto">
+
+                <table className="w-full text-left">
+
+                  <thead className="border-b border-slate-800 bg-slate-800/50 text-sm text-slate-400">
+                    <tr>
+                      <th className="px-6 py-4">Rank</th>
+                      <th className="px-6 py-4">Participant</th>
+                      <th className="px-6 py-4 text-center">Solved</th>
+                      <th className="px-6 py-4 text-right">Score</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    {leaderboard.leaderboard.map((entry) => (
+
+                      <tr
+                        key={entry.user_id}
+                        className="border-b border-slate-800 last:border-0 transition hover:bg-slate-800/40"
+                      >
+
+                        <td className="px-6 py-4 font-semibold">
+
+                          {entry.rank === 1 ? (
+                            <span className="text-xl">🥇</span>
+                          ) : entry.rank === 2 ? (
+                            <span className="text-xl">🥈</span>
+                          ) : entry.rank === 3 ? (
+                            <span className="text-xl">🥉</span>
+                          ) : (
+                            <span className="text-slate-400">
+                              #{entry.rank}
+                            </span>
+                          )}
+
+                        </td>
+
+                        <td className="px-6 py-4">
+
+                          <span className="font-medium text-white">
+                            {entry.name}
+                          </span>
+
+                        </td>
+
+                        <td className="px-6 py-4 text-center text-slate-300">
+                          {entry.solved_count}
+                        </td>
+
+                        <td className="px-6 py-4 text-right font-bold text-green-400">
+                          {entry.score} pts
+                        </td>
+
+                      </tr>
+
+                    ))}
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+            )}
+
+          </div>
+
+        </section>
+
         {/* Problems */}
         <section className="mt-12">
 
@@ -220,15 +472,26 @@ export default function ContestDetailsPage() {
                       {problem.title}
                     </h3>
 
-                    <div className="mt-3 flex flex-wrap gap-3 text-sm">
-                      <span className="text-slate-400">
-                        {problem.difficulty}
-                      </span>
+                    <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
 
-                      <span className="text-blue-400">
-                        {problem.points} points
+                    <span className="text-slate-400">
+                      {problem.difficulty}
+                    </span>
+
+                    <span className="text-blue-400">
+                      {problem.points} points
+                    </span>
+
+                    {progress?.problems.find(
+                      (item) => item.problem_id === problem.id
+                    )?.solved && (
+                      <span className="rounded-full bg-green-500/10 px-3 py-1 font-medium text-green-400">
+                        ✓ Solved
                       </span>
-                    </div>
+                    )}
+
+                  </div>
+
                   </div>
 
                   <Link
